@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gagarin — losowe ciekawostki</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#60a5fa;--muted:#9aa4b2}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0;background:linear-gradient(180deg,#071024 0%, #0b1220 60%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+    .wrap{width:100%;max-width:1000px}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#7dd3fc);display:flex;align-items:center;justify-content:center;font-weight:700;color:#07203a;font-size:22px;box-shadow:0 6px 20px rgba(96,165,250,0.12)}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted)}
+    .controls{display:flex;gap:10px;margin:18px 0}
+    button{background:linear-gradient(180deg,#1f2937,#111827);border:1px solid rgba(255,255,255,0.04);color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--accent)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-height:110px;display:flex;flex-direction:column;justify-content:space-between}
+    .fact-title{font-weight:700;margin-bottom:6px}
+    .muted{color:var(--muted);font-size:13px}
+    .random-box{background:linear-gradient(90deg,#061124 0%, #071426 100%);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);display:flex;gap:12px;align-items:center}
+    .big-fact{font-size:18px;font-weight:700}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    .tag{background:rgba(96,165,250,0.12);color:var(--accent);padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px}
+    @media (max-width:520px){.controls{flex-direction:column;align-items:stretch}header{gap:10px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">G</div>
+      <div>
+        <h1>Gagarin — losowe ciekawostki</h1>
+        <p class="lead">Kilka zabawnych i nieoczekiwanych faktów o ziomku, który nazywa się Gagarin.</p>
+      </div>
+      <div style="margin-left:auto"><span class="tag">Losowe • Polska</span></div>
+    </header>
+
+    <div class="controls">
+      <button id="newFact">Wylosuj ciekawostkę</button>
+      <button id="copyBtn" class="btn-ghost">Kopiuj fakt</button>
+      <button id="downloadBtn" class="btn-ghost">Pobierz HTML</button>
+    </div>
+
+    <section class="random-box">
+      <div style="flex:1">
+        <div class="big-fact" id="bigFact">Kliknij „Wylosuj ciekawostkę”, by poznać Gagarina 👀</div>
+        <div class="muted" id="bigMeta">— losowo generowane ciekawostki</div>
+      </div>
+      <div style="width:72px;height:72px;border-radius:10px;background:linear-gradient(135deg,#08335a,#115e8c);display:flex;align-items:center;justify-content:center;font-weight:700">✦</div>
+    </section>
+
+    <h3 style="margin-top:18px">Szybkie ciekawostki</h3>
+    <div class="grid" id="grid">
+      <!-- cards go here -->
+    </div>
+
+    <footer>
+      Stworzono automatycznie. Jeśli chcesz inne kategorie ciekawostek (np. kosmiczne, kulinarne, urban legend), napisz które.
+    </footer>
+  </div>
+
+  <script>
+    const facts = [
+      {text: 'Gagarin zawsze trzymał przy sobie stary zegarek, który nigdy nie wymienia baterii — twierdzi, że to "zegarek z dobrym humorem".', meta: 'osobista drobnostka'},
+      {text: 'W dzieciństwie Gagarin podobno uczył gołębie robić kółka nad osiedlem — lokalna legenda mówi, że to była jego pierwsza drużyna.', meta: 'miejska legenda'},
+      {text: 'Był ślusarzem od 17 do 19 roku życia.', meta: 'zawód'},
+      {text: 'Zapewne Gagarin gdyby żył kolekcjonował by komiksy z lat 80 i chował by je w piwnicy pod stertą płyt winelowych.', meta: 'kolekcjoner'},
+      {text: 'Kiedyś wygrał lokalny konkurs talentów... udając, że rozmawia z mikrofalówką. Publiczność płakała ze śmiechu.', meta: 'anegdota'},
+      {text: 'Gagarin przed śmiercią widział się z 25 letnim Wałęsą.', meta: 'umiejętność społeczna'},
+      {text: 'Gagarin był w 0.3% Marokańczykiem', meta: 'korzenie'},
+      {text: 'Znał na pamięć przynajmniej 20 piosenek z lat 60.', meta: 'muzyka'},
+      {text: 'urodził się ze znamieniem orła na lewej pięcie.', meta: 'znamie'},
+      {text: 'Jego pseudonim w liceum to był "Trikol 1" — podobno od jego trików, które robił nawet w czasie lekcji matematyki.', meta: 'pseudonim'}
+    ];
+
+    const grid = document.getElementById('grid');
+    function renderGrid(){
+      grid.innerHTML = '';
+      for(let i=0;i<6;i++){
+        const f = facts[(i + Math.floor(Math.random()*facts.length)) % facts.length];
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<div><div class="fact-title">${f.text.split('.')[0]}.</div><div class="muted">${f.meta}</div></div><div class="muted">Kliknij by skopiować</div>`;
+        card.onclick = ()=>{navigator.clipboard.writeText(f.text).then(()=>{alert('Skopiowano: '+f.text)})}
+        grid.appendChild(card);
+      }
+    }
+
+    function randomFact(){
+      const idx = Math.floor(Math.random()*facts.length);
+      const f = facts[idx];
+      document.getElementById('bigFact').textContent = f.text;
+      document.getElementById('bigMeta').textContent = f.meta + ' • #' + (idx+1);
+    }
+
+    document.getElementById('newFact').addEventListener('click',()=>{randomFact()});
+    document.getElementById('copyBtn').addEventListener('click',()=>{
+      const t = document.getElementById('bigFact').textContent;
+      navigator.clipboard.writeText(t).then(()=>{alert('Skopiowano fakt: '+t)})
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click',()=>{
+      const blob = new Blob([document.documentElement.outerHTML],{type:'text/html;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'gagarin-ciekawostki.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // initial render
+    renderGrid();
+  </script>
+</body>
+</html>
